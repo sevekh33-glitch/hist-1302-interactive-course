@@ -36,7 +36,7 @@ const COURSE = {
         sections: [
           {
             h: "Three plans, one shattered South",
-            p: "Abraham Lincoln's <span class='term' data-def='A plan announced in 1863: a rebel state could return to the Union once 10% of its 1860 voters swore an oath of loyalty.'>Ten Percent Plan</span> was lenient — it sought a quick reunion. After Lincoln's assassination, Andrew Johnson offered <span class='term' data-def='Reconstruction directed by the president (1865–67): Johnson appointed provisional governors and allowed all-white state conventions.'>Presidential Reconstruction</span>, and the former Confederate states passed <span class='term' data-def='Laws enacted by Southern states in 1865–66 that restricted the rights of freed people and bound them to labor contracts.'>Black Codes</span> that looked disturbingly like slavery under another name. Congress responded with the Civil Rights Act of 1866 and the <span class='term' data-def='The 1867 law that divided the South into five military districts and required new state constitutions with Black male suffrage.'>Reconstruction Act of 1867</span>, placing the South under military rule until new governments were formed."
+            p: "Abraham Lincoln's <span class='term' data-def='A plan announced in 1863: a rebel state could return to the Union once 10% of its 1860 voters swore an oath of loyalty.'>Ten Percent Plan</span> was lenient — it sought a quick reunion. After Lincoln's assassination, Andrew Johnson offered <span class='term' data-def='Reconstruction directed by the president (1865–67): Johnson appointed provisional governors and allowed all-white state conventions.'>Presidential Reconstruction</span>, and the former Confederate states passed <span class='term' data-def='Laws enacted by Southern states in 1865–66 that restricted the rights of freed people and bound them to labor contracts.'>Black Codes</span> that looked disturbingly like slavery under another name. The <span class='term' data-def='Congressional Republicans who demanded Black civil rights and a reconstructed South; they overrode Johnson's vetoes and eventually moved to impeach him.'>Radical Republicans</span> in Congress answered with the Civil Rights Act of 1866 and the <span class='term' data-def='The 1867 law that divided the South into five military districts and required new state constitutions with Black male suffrage.'>Reconstruction Act of 1867</span>, placing the South under military rule until new governments were formed."
           },
           {
             h: "A constitutional revolution",
@@ -217,7 +217,7 @@ const COURSE = {
         sections: [
           {
             h: "The machine age",
-            p: "The completion of the <span class='term' data-def='The 1869 rail link between Omaha and Sacramento that created a true national market.'>transcontinental railroad</span> (1869) bound the continent into one market. Steel, oil and rail made fortunes. <span class='term' data-def='Pioneered in Standard Oil: controlling every stage of production, from raw material to distribution.'>Vertical integration</span> and <span class='term' data-def='Combining competing firms in the same industry to control prices — the basis of a trust.'>horizontal integration</span> let industrialists like Carnegie and Rockefeller dominate entire industries. Americans debated whether they were 'captains of industry' or '<span class='term' data-def='A criticism of industrialists accused of gaining wealth through exploitation, monopoly and political corruption.'>robber barons</span>.'"
+            p: "The completion of the <span class='term' data-def='The 1869 rail link between Omaha and Sacramento that created a true national market.'>transcontinental railroad</span> (1869) bound the continent into one market. Steel, oil and rail made fortunes. <span class='term' data-def='Pioneered in Standard Oil: controlling every stage of production, from raw material to distribution.'>Vertical integration</span> and <span class='term' data-def='Combining competing firms in the same industry to control prices — the basis of a trust.'>horizontal integration</span> let industrialists dominate whole industries, and Rockefeller's Standard Oil became the model <span class='term' data-def='A combination of companies that controls an industry and sets its prices; the legal form of the 1880s monopoly.'>trust</span>, refining close to 90% of the nation's oil. Americans debated whether men like Carnegie and Rockefeller were 'captains of industry' or '<span class='term' data-def='A criticism of industrialists accused of gaining wealth through exploitation, monopoly and political corruption.'>robber barons</span>.'"
           },
           {
             h: "Workers organize",
@@ -277,10 +277,10 @@ const COURSE = {
       source: {
         meta: "Primary source · 1892",
         title: "Preamble to the People's Party (Populist) Platform, Omaha",
-        url: "https://en.wikisource.org/wiki/Omaha_Platform",
-        urlLabel: "Wikisource · Omaha Platform (1892)",
-        text: "The conditions which surround us best justify our co-operation; we meet in the midst of a nation brought to the verge of moral, political, and material ruin. Corruption dominates the ballot-box, the Legislatures, the Congress, and touches even the ermine of the bench. The people are demoralized; most of the States have been compelled to isolate the voters at the polling places to prevent universal intimidation and bribery. The newspapers are largely subsidized or muzzled, public opinion silenced, business prostrated, homes covered with mortgages, labor impoverished, and the land concentrating in the hands of capitalists. [...] From the same prolific womb of governmental injustice we breed the two great classes—tramps and millionaires.",
-        credit: "People's Party Platform, Omaha, Nebraska, July 4, 1892, preamble (public domain; text via Wikisource).",
+        url: "https://teachingamericanhistory.org/document/populist-party-platform-1892/",
+        urlLabel: "Teaching American History · Omaha Platform (1892)",
+        text: "The conditions which surround us best justify our co-operation; we meet in the midst of a nation brought to the verge of moral, political, and material ruin. Corruption dominates the ballot-box, the Legislatures, the Congress, and touches even the ermine [...] of the bench. The people are demoralized; most of the States have been compelled to isolate the voters at the polling places to prevent universal intimidation and bribery. The newspapers are largely subsidized or muzzled, public opinion silenced, business prostrated, homes covered with mortgages, labor impoverished, and the land concentrating in the hands of capitalists. [...] From the same prolific womb of governmental injustice we breed the two great classes—tramps and millionaires.",
+        credit: "People's Party Platform, Omaha, Nebraska, July 4, 1892, preamble (public domain; text via Teaching American History).",
         questions: [
           {
             q: "According to the Populists, what was the root of the nation's problems?",
@@ -310,45 +310,45 @@ const COURSE = {
         {
           q: "Why is the era called the 'Gilded Age'?",
           options: [
-            "Because gold was discovered in California.",
-            "It came from Twain and Warner's novel, suggesting glittering wealth covering underlying problems.",
             "Because the U.S. adopted the gold standard in 1873.",
-            "Because of the gilded halls of Congress."
+            "Because of the gilded halls of Congress.",
+            "Because gold was discovered in California.",
+            "It came from Twain and Warner's novel, suggesting glittering wealth covering underlying problems."
           ],
-          answer: 1,
+          answer: 3,
           explain: "The term came from the 1873 novel The Gilded Age: A Tale of Today and came to symbolize prosperity masking corruption and inequality."
         },
         {
           q: "Rockefeller's Standard Oil primarily grew through:",
           options: [
+            "Avoiding the use of railroads",
             "Government subsidies",
             "Vertical integration and horizontal consolidation of refining",
-            "Exclusive patents on oil drilling",
-            "Avoiding the use of railroads"
+            "Exclusive patents on oil drilling"
           ],
-          answer: 1,
+          answer: 2,
           explain: "Standard Oil controlled refining, pipelines and distribution, buying out competitors — a model of both vertical and horizontal integration."
         },
         {
           q: "What did the Homestead and Pullman strikes demonstrate?",
           options: [
-            "Unions had little influence on American politics.",
             "The federal and state governments often sided with employers, using troops and court orders to break strikes.",
             "Workers won most of their demands.",
-            "Industrial violence had ended by the 1890s."
+            "Industrial violence had ended by the 1890s.",
+            "Unions had little influence on American politics."
           ],
-          answer: 1,
+          answer: 0,
           explain: "Federal troops and injunctions were used in both disputes, revealing the limits of labor power in confrontations with corporations."
         },
         {
           q: "What did political machines offer urban immigrants?",
           options: [
-            "Only corrupt contracts for themselves.",
             "Jobs, housing and emergency aid in exchange for votes.",
             "Free college education.",
-            "High-paying factory jobs guaranteed by law."
+            "High-paying factory jobs guaranteed by law.",
+            "Only corrupt contracts for themselves."
           ],
-          answer: 1,
+          answer: 0,
           explain: "Machines were exchanges: material help and favors for political loyalty — which is why they survived despite corruption."
         },
         {
@@ -496,23 +496,23 @@ const COURSE = {
         {
           q: "What was the main target of muckraking journalists?",
           options: [
-            "Foreign governments",
-            "Corruption, monopoly and social abuses in American industry and politics",
             "The U.S. military",
-            "Religious institutions only"
+            "Religious institutions only",
+            "Foreign governments",
+            "Corruption, monopoly and social abuses in American industry and politics"
           ],
-          answer: 1,
+          answer: 3,
           explain: "Muckrakers wrote exposés of trusts, city machines, child labor and unsafe products in mass-circulation magazines."
         },
         {
           q: "Which law was a direct response to The Jungle?",
           options: [
-            "The Clayton Antitrust Act",
             "The Pure Food and Drug Act of 1906",
             "The 17th Amendment",
-            "The Espionage Act"
+            "The Espionage Act",
+            "The Clayton Antitrust Act"
           ],
-          answer: 1,
+          answer: 0,
           explain: "Public outrage over contaminated meat produced the Pure Food and Drug Act and the Meat Inspection Act in 1906."
         },
         {
@@ -529,12 +529,12 @@ const COURSE = {
         {
           q: "How did Booker T. Washington and W. E. B. Du Bois differ?",
           options: [
+            "They agreed on every major issue.",
             "Washington favored immediate protest; Du Bois favored accommodation.",
             "Washington emphasized vocational education and accommodation; Du Bois demanded full civil rights and co-founded the NAACP.",
-            "Both opposed education for Black Americans.",
-            "They agreed on every major issue."
+            "Both opposed education for Black Americans."
           ],
-          answer: 1,
+          answer: 2,
           explain: "Their debate over how to confront segregation became one of the defining arguments over civil rights strategy."
         },
         {
