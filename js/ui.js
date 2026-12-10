@@ -146,7 +146,7 @@ const UI = {
             <div class="source-meta">${m.source.meta}</div>
             <div class="source-title">${m.source.title}</div>
             <div class="source-text">${m.source.text}</div>
-            <div class="source-credit">${m.source.credit}</div>
+            <div class="source-credit">${m.source.credit}${m.source.url ? ` <a class="source-link" href="${this.esc(m.source.url)}" target="_blank" rel="noopener">${this.esc(m.source.urlLabel || 'Read the full source')} ↗</a>` : ''}</div>
             <div class="q-list">
               ${m.source.questions.map((q,qi)=>this.questionCard(q,qi,'src')).join('')}
             </div>

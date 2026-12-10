@@ -96,6 +96,8 @@ const COURSE = {
       source: {
         meta: "Primary source · 1866",
         title: "The Black Codes of St. Landry Parish, Louisiana",
+        url: "https://college.cengage.com/history/us/resources/students/primary/blackcode.htm",
+        urlLabel: "Cengage · Primary Sources",
         text: "Be it ordained by the police jury of the parish of St. Landry, That no negro shall be allowed to pass within the limits of said parish without special permit in writing from his employer. [...] Every negro is required to be in the regular service of some white person, or former owner, who shall be held responsible for the conduct of said negro. [...] No negro shall be permitted to preach, exhort, or otherwise declaim to congregations of colored people, without a special permission in writing from the president of the police jury.",
         credit: "Black Codes, St. Landry Parish, Louisiana (1866), quoted in Eric Foner, Reconstruction: America's Unfinished Revolution, 1863–1877.",
         questions: [
@@ -275,8 +277,10 @@ const COURSE = {
       source: {
         meta: "Primary source · 1892",
         title: "Preamble to the People's Party (Populist) Platform, Omaha",
-        text: "The conditions of the farmers of the country are growing worse, and the causes which have produced this condition are still in operation. [...] Corruption dominates the ballot-box, the Legislatures, the Congress, and touches even the ermine of the bench. The people are demoralized; most of the newspapers are subsidized or muzzled; public opinion silenced; business prostrated; our homes covered with mortgages; labor impoverished; and the land concentrated in the hands of capitalists. [...] From the same prolific womb of governmental injustice we breed the two great classes — tramps and millionaires.",
-        credit: "People's Party Platform, Omaha, Nebraska, July 4, 1892 (public domain).",
+        url: "https://en.wikisource.org/wiki/Omaha_Platform",
+        urlLabel: "Wikisource · Omaha Platform (1892)",
+        text: "The conditions which surround us best justify our co-operation; we meet in the midst of a nation brought to the verge of moral, political, and material ruin. Corruption dominates the ballot-box, the Legislatures, the Congress, and touches even the ermine of the bench. The people are demoralized; most of the States have been compelled to isolate the voters at the polling places to prevent universal intimidation and bribery. The newspapers are largely subsidized or muzzled, public opinion silenced, business prostrated, homes covered with mortgages, labor impoverished, and the land concentrating in the hands of capitalists. [...] From the same prolific womb of governmental injustice we breed the two great classes—tramps and millionaires.",
+        credit: "People's Party Platform, Omaha, Nebraska, July 4, 1892, preamble (public domain; text via Wikisource).",
         questions: [
           {
             q: "According to the Populists, what was the root of the nation's problems?",
@@ -459,8 +463,10 @@ const COURSE = {
       source: {
         meta: "Primary source · 1906",
         title: "Upton Sinclair, The Jungle (Chapter 14)",
-        text: "Let a man so much as scrape his finger pushing a truck in the pickle-rooms, and all the joints in his fingers might be eaten by the acid, one by one. Of the butchers and floormen, the beef-boners and trimmers, and all those who used knives, you could scarcely find a person who had the use of his thumb; time and time again the base of it had been slashed, till it was a mere lump of flesh against which the man pressed the knife to hold it. [...] They would have no nails — they had worn them off pulling hides.",
-        credit: "Upton Sinclair, The Jungle (1906), public domain.",
+        url: "https://www.gutenberg.org/files/140/140-h/140-h.htm",
+        urlLabel: "Project Gutenberg, eBook #140",
+        text: "Let a man so much as scrape his finger pushing a truck in the pickle rooms, and he might have a sore that would put him out of the world; all the joints in his fingers might be eaten by the acid, one by one. [...] Of the butchers and floorsmen, the beef-boners and trimmers, and all those who used knives, you could scarcely find a person who had the use of his thumb; time and time again the base of it had been slashed, till it was a mere lump of flesh against which the man pressed the knife to hold it. [...] They would have no nails,—they had worn them off pulling hides; their knuckles were swollen so that their fingers spread out like a fan.",
+        credit: "Upton Sinclair, The Jungle (New York: Doubleday, Page & Co., 1906), ch. 14 (public domain).",
         questions: [
           {
             q: "Sinclair intended to expose the exploitation of workers. Which reform resulted most directly from public reaction to this passage?",
@@ -638,7 +644,9 @@ const COURSE = {
       source: {
         meta: "Primary source · 1918",
         title: "Woodrow Wilson, Fourteen Points (excerpts)",
-        text: "I. Open covenants of peace, openly arrived at, after which there shall be no private international understandings of any kind but diplomacy shall proceed always frankly and in the public view. [...] II. Absolute freedom of navigation upon the seas, outside territorial waters, alike in peace and in war [...] XIV. A general association of nations must be formed under specific covenants for the purpose of affording mutual guarantees of political independence and territorial integrity of great and small states alike.",
+        url: "https://avalon.law.yale.edu/20th_century/wilson14.asp",
+        urlLabel: "Yale Avalon Project",
+        text: "I. Open covenants of peace, openly arrived at, after which there shall be no private international understandings of any kind but diplomacy shall proceed always frankly and in the public view. [...] II. Absolute freedom of navigation upon the seas, outside territorial waters, alike in peace and in war [...] XIV. A general association of nations must be formed under specific covenants for the purpose of affording mutual guarantees of political independence and territorial integrity to great and small states alike.",
         credit: "President Woodrow Wilson, address to Congress, January 8, 1918 (public domain).",
         questions: [
           {
