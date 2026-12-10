@@ -369,6 +369,12 @@ button{font-family:inherit}
   background:#f7f1e2;border-left:4px solid var(--gold);padding:16px 20px;border-radius:0 10px 10px 0;margin-bottom:18px;
 }
 .source-credit{font-size:13px;color:var(--ink-soft);margin-bottom:18px}
+.source-link{
+  color:var(--rust);font-weight:600;text-decoration:none;white-space:nowrap;
+  border-bottom:1px solid rgba(180,69,31,.32);transition:color .16s,border-color .16s;
+}
+.source-link:hover{color:var(--rust-dark);border-bottom-color:var(--rust-dark)}
+.source-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* ---------------- Questions (source + quiz) ---------------- */
 .q-list{display:flex;flex-direction:column;gap:22px}
