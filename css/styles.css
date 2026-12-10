@@ -264,6 +264,12 @@ button{font-family:inherit}
 .reading h3:first-child{margin-top:0}
 .reading p{font-size:16px;color:#2b3242}
 .reading .lede{font-size:17.5px;color:var(--ink-soft);font-style:italic;border-left:3px solid var(--gold);padding-left:14px}
+.listen{margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2,#fbf8f2)}
+.listen-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.listen-head b{font-size:15px}
+.listen audio{width:100%;height:38px;display:block}
+.listen .small{margin:8px 0 0;color:var(--ink-soft);font-size:13px}
+.listen .small a{color:var(--rust-dark)}
 .term{
   border-bottom:2px dotted var(--rust);cursor:help;font-weight:600;color:var(--rust-dark);
   position:relative;
