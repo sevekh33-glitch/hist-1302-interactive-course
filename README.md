@@ -28,6 +28,7 @@ Progress (XP, badges and best quiz scores) is stored in `localStorage`. No accou
 ## Features
 
 - 4 complete pilot modules (1865–1920), 24 quiz questions, 8 source-analysis questions
+- A 2-minute narrated audio lesson for module 2, with captions and a plain-text transcript — for students who listen better than they read
 - 12 interactive games (matching + chronology per module)
 - 24 flip cards, hover glossary, instant feedback on every question
 - XP, badges, per-module progress bars and a dashboard
@@ -66,14 +67,27 @@ hist1302-interactive/
 │   └── app.js          # router, progress persistence, home and dashboard
 ├── tools/
 │   ├── check_sources.py    # verifies every cited source and video against the live web
+│   ├── make_audio.py       # generates the audio lessons with edge-tts, enforces the length band
 │   └── validate_course.py  # validates the course data: structure, answer keys, glossary, tone
+├── audio/                  # narrated lessons: .txt transcript -> .mp3 + .vtt captions
+│   └── README.md           # how to add a lesson, and where each spoken claim comes from
 ├── .nojekyll           # lets GitHub Pages serve the folder as-is
 └── README.md
 ```
 
 ### Add a module
 
-Add one object to `COURSE.modules` in `js/data.js` with: `id`, `number`, `theme`, `title`, `era`, `tagline`, `objectives`, `video`, `reading`, `matching`, `ordering`, `flashcards`, `source`, `quiz`.
+Add one object to `COURSE.modules` in `js/data.js` with: `id`, `number`, `theme`, `title`, `era`, `tagline`, `objectives`, `video`, `reading`, `matching`, `ordering`, `flashcards`, `source`, `quiz`. Add an optional `audio` object (see `audio/README.md`) and the module page grows a player with captions and a transcript link:
+
+```js
+audio: {
+  src: "audio/m2-gilded-age.mp3",
+  vtt: "audio/m2-gilded-age.vtt",
+  transcript: "audio/m2-gilded-age.txt",
+  length: "2:02",
+  note: "The reading, spoken. Same claims, same sources — nothing added for the ear."
+}
+```
 
 Inside `source`, always include `url` and `urlLabel` next to `title`, `text` and `credit`:
 
