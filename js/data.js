@@ -212,6 +212,13 @@ const COURSE = {
         credit: "Crash Course U.S. History #26 · PBS · 13:51",
         question: "While you watch: why did the Populists support William Jennings Bryan even though he was a Democrat?"
       },
+      audio: {
+        src: "audio/m2-gilded-age.mp3",
+        vtt: "audio/m2-gilded-age.vtt",
+        transcript: "audio/m2-gilded-age.txt",
+        length: "2:02",
+        note: "The reading, spoken. Same claims, same sources — nothing added for the ear."
+      },
       reading: {
         lede: "Mark Twain named the era 'gilded' — gold-plated, but base metal underneath. It was an age of astonishing industrial growth and astonishing inequality.",
         sections: [

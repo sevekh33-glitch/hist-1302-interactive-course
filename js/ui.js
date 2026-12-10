@@ -78,6 +78,15 @@ const UI = {
 
         <section class="block reveal" id="read">
           <div class="block-head"><div class="block-ico">▤</div><div><h2>Read & explore</h2><small>Hover over underlined terms for a quick definition.</small></div></div>
+          ${m.audio ? `
+          <div class="listen">
+            <div class="listen-head"><span class="tag">AUDIO · ${m.audio.length}</span><b>Listen instead</b></div>
+            <audio controls preload="metadata" src="${this.esc(m.audio.src)}">
+              <track kind="captions" src="${this.esc(m.audio.vtt)}" srclang="en" label="English" default>
+              Your browser cannot play this file. <a href="${this.esc(m.audio.transcript)}">Read the transcript</a>.
+            </audio>
+            <p class="small">${this.esc(m.audio.note)} <a href="${this.esc(m.audio.transcript)}" target="_blank" rel="noopener">Transcript</a></p>
+          </div>` : ''}
           <article class="reading">
             <p class="lede">${m.reading.lede}</p>
             ${m.reading.sections.map(s=>`<h3>${s.h}</h3><p>${s.p}</p>`).join('')}
