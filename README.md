@@ -65,7 +65,8 @@ hist1302-interactive/
 │   ├── tutor.js        # AI tutor + offline fallback knowledge base
 │   └── app.js          # router, progress persistence, home and dashboard
 ├── tools/
-│   └── check_sources.py # verifies every cited source and video against the live web
+│   ├── check_sources.py    # verifies every cited source and video against the live web
+│   └── validate_course.py  # validates the course data: structure, answer keys, glossary, tone
 ├── .nojekyll           # lets GitHub Pages serve the folder as-is
 └── README.md
 ```
@@ -102,7 +103,7 @@ OK   The Black Codes of St. Landry Parish, Louisiana
     Cengage · Primary Sources · HTTP 200 · 100% of excerpt found verbatim
 
 OK   Preamble to the People's Party (Populist) Platform, Omaha
-    Wikisource · Omaha Platform (1892) · HTTP 200 · 100% of excerpt found verbatim
+    Teaching American History · Omaha Platform (1892) · HTTP 200 · 100% of excerpt found verbatim
 
 OK   Upton Sinclair, The Jungle (Chapter 14)
     Project Gutenberg, eBook #140 · HTTP 200 · 100% of excerpt found verbatim
@@ -114,9 +115,48 @@ OK   Woodrow Wilson, Fourteen Points (excerpts)
 PASSED — all 8 citations verified against the live pages
 ```
 
-The rule is deliberately strict: a quote you cannot find on the page you cite is an invented quote. Each excerpt is split on `[...]` and **every** fragment must appear verbatim on the cited page (case, curly quotes, dashes and hyphen/space differences are ignored; words are not). Video ids are checked through YouTube's oEmbed endpoint. Exit code 1 on any failure, so it can gate a commit.
+The rule is deliberately strict: a quote you cannot find on the page you cite is an invented quote. Each excerpt is split on `[...]` and **every** fragment must appear verbatim on the cited page (case, curly quotes, dashes and hyphen/space differences are ignored; words are not). Video ids are checked through YouTube's oEmbed endpoint.
+
+Exit codes are separated so a red build means something:
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | every excerpt found on its page |
+| `1` | a quote is not on the page it cites — a content error |
+| `2` | a page could not be read (429, 5xx, timeout) after retries — proves nothing either way |
+
+Retries honour `Retry-After`. A `2` is a request to run it again, not a verdict.
 
 This caught three real errors the first time it ran: a fabricated opening sentence in the Populist platform excerpt, "floormen" for Sinclair's "floorsmen", and "integrity **of** great and small states" for Wilson's "integrity **to**".
+
+### Validate the course data
+
+`check_sources.py` proves the quotations. A second checker proves the data behind the page:
+
+```bash
+python tools/validate_course.py
+```
+
+```
+Validating 4 module(s)
+  24 quiz questions, 8 source questions, 24 flashcards, 24 glossary terms
+
+==============================================================
+PASSED - 0 errors, 0 warning(s)
+```
+
+It parses `js/data.js` with Node (no packages, no bundler — Node is only used as a JS parser) and then applies about thirty rules in pure Python:
+
+- **Structure** — every module has all fourteen fields; ids and numbers are unique and sequential; the video id is a real YouTube id; `url` is https and has a label.
+- **Answer keys** — `answer` is an index inside `options`; no two options are identical; options that overlap by more than 82% are flagged as ambiguous; and if one slot is correct more than 60% of the time, the deck is flagged because it teaches the slot instead of the history.
+- **Glossary honesty** — a term defined in the glossary must actually appear in the reading (plural and inflected forms count, scattered words do not).
+- **Copy-paste damage** — any sentence of 45+ characters repeated inside a module is an error.
+- **Markup** — `<span class='term'>` must balance and carry a non-empty `data-def`; quotations in `source.text` must be plain text, with no markup to break verbatim comparison.
+- **Tone** — absolute claims (*everyone*, *no one*), superlatives with no number attached, causal claims whose subject is a bare *this*, intensifiers standing in for evidence (*obviously*), and *proves* where history only argues. Warnings, not failures; `--strict` makes them fail.
+
+The tone rules are adapted from OpenMAIC's teaching skills ([THU-MAIC/OpenMAIC](https://github.com/THU-MAIC/OpenMAIC), MIT), which state the same requirements as checkable rules: a claim carries its conditions and units, an unsupported premise is not repeated, and a summary may not be stronger than the evidence behind it.
+
+It found two real content gaps and one teaching defect on its first run: *Radical Republicans* were defined in the glossary and quizzed but never named in the reading, the glossary defined *Trust* while the Gilded Age reading never used the word, and every correct answer in module 2 sat in slot B.
 
 ### AI tutor setup
 
@@ -127,7 +167,7 @@ If no AI endpoint is reachable, the tutor automatically answers from its built-i
 ## Content & credits
 
 - Video overviews: **Crash Course U.S. History** (PBS / Complexly), embedded from YouTube with enhanced privacy. All rights to the videos remain with their creators; the embeds link back to the originals.
-- Primary sources (Black Codes, Omaha Platform, *The Jungle*, Fourteen Points) are in the U.S. public domain. Each one is quoted from the edition linked in the course — Cengage's primary-source collection, Wikisource's transcription of the 1892 Omaha Platform, Project Gutenberg's *The Jungle* (eBook #140) and Yale's Avalon Project — and `tools/check_sources.py` verifies the wording against those pages.
+- Primary sources (Black Codes, Omaha Platform, *The Jungle*, Fourteen Points) are in the U.S. public domain. Each one is quoted from the edition linked in the course — Cengage's primary-source collection, Teaching American History's text of the 1892 Omaha Platform, Project Gutenberg's *The Jungle* (eBook #140) and Yale's Avalon Project — and `tools/check_sources.py` verifies the wording against those pages.
 - Reading notes are original to this project and intended as study scaffolding, not a substitute for the textbook.
 - Code released under the [MIT license](LICENSE).
 
