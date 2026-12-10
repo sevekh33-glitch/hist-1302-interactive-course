@@ -27,6 +27,7 @@ import json
 import re
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -37,6 +38,10 @@ DATA = ROOT / "js" / "data.js"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
 MIN_CHUNK = 25  # characters; shorter fragments are too generic to prove anything
+
+# Network outcomes that mean "ask again later", not "the citation is wrong"
+RETRYABLE = {0, 429, 500, 502, 503, 504}
+RETRY_AFTER = {429: 3, 503: 3}
 
 
 # ---------------------------------------------------------------- parsing
@@ -95,7 +100,7 @@ def chunks(excerpt: str) -> list[str]:
 
 # --------------------------------------------------------------- fetching
 
-def fetch(url: str, timeout: float) -> tuple[int, str, str]:
+def fetch(url: str, timeout: float, attempts: int = 3) -> tuple[int, str, str]:
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
@@ -103,23 +108,37 @@ def fetch(url: str, timeout: float) -> tuple[int, str, str]:
         "User-Agent": UA,
         "Accept": "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8",
     })
-    try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
-            raw = r.read(4_000_000)
-            ctype = r.headers.get("Content-Type") or ""
-            if "charset=" in ctype.lower():
-                charset = ctype.lower().split("charset=")[1].split(";")[0].strip()
-            else:
-                charset = "utf-8"
-            try:
-                body = raw.decode(charset, "replace")
-            except LookupError:
-                body = raw.decode("utf-8", "replace")
-            return r.status, body, r.geturl()
-    except urllib.error.HTTPError as e:
-        return e.code, "", url
-    except Exception as e:  # noqa: BLE001 - network errors are results here
-        return 0, "", f"{type(e).__name__}: {e}"
+    last: tuple[int, str, str] = (0, "", "not attempted")
+    for i in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+                raw = r.read(4_000_000)
+                ctype = r.headers.get("Content-Type") or ""
+                if "charset=" in ctype.lower():
+                    charset = ctype.lower().split("charset=")[1].split(";")[0].strip()
+                else:
+                    charset = "utf-8"
+                try:
+                    body = raw.decode(charset, "replace")
+                except LookupError:
+                    body = raw.decode("utf-8", "replace")
+                return r.status, body, r.geturl()
+        except urllib.error.HTTPError as e:
+            last = (e.code, "", url)
+            if e.code not in RETRYABLE or i == attempts - 1:
+                return last
+            wait = RETRY_AFTER.get(e.code, 2 * (i + 1))
+            try:  # respect a server-provided hint when there is one
+                wait = max(wait, int(e.headers.get("Retry-After") or 0))
+            except (TypeError, ValueError):
+                pass
+            time.sleep(wait)
+        except Exception as e:  # noqa: BLE001 - network errors are results here
+            last = (0, "", f"{type(e).__name__}: {e}")
+            if i == attempts - 1:
+                return last
+            time.sleep(2 * (i + 1))
+    return last
 
 
 def check_youtube(vid: str, timeout: float) -> tuple[int, str]:
@@ -151,7 +170,7 @@ def main() -> int:
     sources = source_blocks(text)
     videos = video_ids(text)
 
-    results = {"sources": [], "videos": [], "failed": 0}
+    results = {"sources": [], "videos": [], "failed": 0, "unverified": 0}
     print(f"Checking {len(sources)} primary sources and {len(videos)} videos\n")
 
     for s in sources:
@@ -171,8 +190,16 @@ def main() -> int:
         rec["final_url"] = final
         if status != 200:
             rec["notes"].append(f"HTTP {status}")
-            results["failed"] += 1
-            print(f"FAIL {name}\n    HTTP {status} — {s['url']}\n")
+            # 429/5xx/timeout means the page could not be read, which is not the
+            # same finding as a quote that is not on the page.
+            if status in RETRYABLE:
+                rec["unverified"] = True
+                results["unverified"] += 1
+                print(f"UNVERIFIED {name}\n    HTTP {status} after retries — {s['url']}\n"
+                      f"    the source could not be read; this is not evidence about the quotation\n")
+            else:
+                results["failed"] += 1
+                print(f"FAIL {name}\n    HTTP {status} — {s['url']}\n")
             results["sources"].append(rec)
             continue
 
@@ -216,16 +243,28 @@ def main() -> int:
         for v in videos:
             status, note = check_youtube(v["id"], args.timeout)
             ok = status == 200
+            code = 0 if ok else 1
             results["videos"].append({"id": v["id"], "title": v["title"], "status": status, "ok": ok})
             if not ok:
-                results["failed"] += 1
-            print(f"{'OK  ' if ok else 'FAIL'} {v['title']} ({v['id']}) · HTTP {status} · {note}")
+                if status in RETRYABLE:
+                    results["unverified"] += 1
+                    print(f"UNVERIFIED {v['title']} ({v['id']}) · HTTP {status} · could not reach oEmbed")
+                else:
+                    results["failed"] += 1
+                    print(f"FAIL {v['title']} ({v['id']}) · HTTP {status} · {note}")
+            else:
+                print(f"OK   {v['title']} ({v['id']}) · HTTP {status} · {note}")
         print()
 
     total = len(sources) + len(videos)
     print("=" * 62)
     if results["failed"]:
         print(f"FAILED — {results['failed']} of {total} checks did not verify")
+        if results["unverified"]:
+            print(f"         ({results['unverified']} more could not be read, so they prove nothing either way)")
+    elif results["unverified"]:
+        print(f"INCOMPLETE — {total - results['unverified']} of {total} verified, "
+              f"{results['unverified']} could not be read (retry later)")
     else:
         print(f"PASSED — all {total} citations verified against the live pages")
 
@@ -233,7 +272,9 @@ def main() -> int:
         Path(args.json).write_text(json.dumps(results, indent=1), encoding="utf-8")
         print(f"wrote {args.json}")
 
-    return 1 if results["failed"] else 0
+    if results["failed"]:
+        return 1
+    return 2 if results["unverified"] else 0
 
 
 if __name__ == "__main__":
