@@ -64,6 +64,8 @@ hist1302-interactive/
 │   ├── ui.js           # quiz engine, games, flashcards, source questions
 │   ├── tutor.js        # AI tutor + offline fallback knowledge base
 │   └── app.js          # router, progress persistence, home and dashboard
+├── tools/
+│   └── check_sources.py # verifies every cited source and video against the live web
 ├── .nojekyll           # lets GitHub Pages serve the folder as-is
 └── README.md
 ```
@@ -72,7 +74,49 @@ hist1302-interactive/
 
 Add one object to `COURSE.modules` in `js/data.js` with: `id`, `number`, `theme`, `title`, `era`, `tagline`, `objectives`, `video`, `reading`, `matching`, `ordering`, `flashcards`, `source`, `quiz`.
 
+Inside `source`, always include `url` and `urlLabel` next to `title`, `text` and `credit`:
+
+```js
+source: {
+  meta: "Primary source · 1866",
+  title: "The Black Codes of St. Landry Parish, Louisiana",
+  url: "https://…",              // the page you actually read
+  urlLabel: "Cengage · Primary Sources",
+  text: "…",                     // quoted verbatim; use [...] for elisions
+  credit: "…"
+}
+```
+
 The router, cards, progress dashboard and AI tutor context all pick it up automatically. No other file needs to change.
+
+### Verify the citations
+
+Every primary source in this course is checked against the page it cites:
+
+```bash
+python tools/check_sources.py
+```
+
+```
+OK   The Black Codes of St. Landry Parish, Louisiana
+    Cengage · Primary Sources · HTTP 200 · 100% of excerpt found verbatim
+
+OK   Preamble to the People's Party (Populist) Platform, Omaha
+    Wikisource · Omaha Platform (1892) · HTTP 200 · 100% of excerpt found verbatim
+
+OK   Upton Sinclair, The Jungle (Chapter 14)
+    Project Gutenberg, eBook #140 · HTTP 200 · 100% of excerpt found verbatim
+
+OK   Woodrow Wilson, Fourteen Points (excerpts)
+    Yale Avalon Project · HTTP 200 · 100% of excerpt found verbatim
+
+==============================================================
+PASSED — all 8 citations verified against the live pages
+```
+
+The rule is deliberately strict: a quote you cannot find on the page you cite is an invented quote. Each excerpt is split on `[...]` and **every** fragment must appear verbatim on the cited page (case, curly quotes, dashes and hyphen/space differences are ignored; words are not). Video ids are checked through YouTube's oEmbed endpoint. Exit code 1 on any failure, so it can gate a commit.
+
+This caught three real errors the first time it ran: a fabricated opening sentence in the Populist platform excerpt, "floormen" for Sinclair's "floorsmen", and "integrity **of** great and small states" for Wilson's "integrity **to**".
 
 ### AI tutor setup
 
@@ -83,7 +127,7 @@ If no AI endpoint is reachable, the tutor automatically answers from its built-i
 ## Content & credits
 
 - Video overviews: **Crash Course U.S. History** (PBS / Complexly), embedded from YouTube with enhanced privacy. All rights to the videos remain with their creators; the embeds link back to the originals.
-- Primary sources (Black Codes, Omaha Platform, *The Jungle*, Fourteen Points) are in the U.S. public domain.
+- Primary sources (Black Codes, Omaha Platform, *The Jungle*, Fourteen Points) are in the U.S. public domain. Each one is quoted from the edition linked in the course — Cengage's primary-source collection, Wikisource's transcription of the 1892 Omaha Platform, Project Gutenberg's *The Jungle* (eBook #140) and Yale's Avalon Project — and `tools/check_sources.py` verifies the wording against those pages.
 - Reading notes are original to this project and intended as study scaffolding, not a substitute for the textbook.
 - Code released under the [MIT license](LICENSE).
 
