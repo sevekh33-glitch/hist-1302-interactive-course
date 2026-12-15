@@ -42,7 +42,7 @@ const App = {
     if(mod && ACTIVITY_KEYS.every(k=>this.isDone(modId,k))){
       this.award('module-'+modId, `Module ${mod.number} Master`);
     }
-    if(this.state.badges.length===1) this.award('first-steps','First Steps');
+    if(this.totalDone() >= 1) this.award('first-steps','First Steps');
     if(this.totalDone() === COURSE.modules.length*ACTIVITY_KEYS.length && COURSE.modules.length>0){
       this.award('historian','Hist 1302 Scholar');
     }
@@ -88,6 +88,9 @@ const App = {
     if(a) a.textContent = p+'%';
     if(b) b.style.width = p+'%';
     if(c) c.textContent = `${this.moduleDoneCount(modId)} / ${ACTIVITY_KEYS.length} activities`;
+    document.querySelectorAll('.subnav a[data-act]').forEach(link=>{
+      link.classList.toggle('done', this.isDone(modId, link.dataset.act));
+    });
   },
 
   toast(title, sub){
@@ -102,7 +105,7 @@ const App = {
   /* ---------------- Pages ---------------- */
   home(){
     const qCount = COURSE.modules.reduce((n,m)=>n+m.quiz.length+m.source.questions.length,0);
-    const gCount = COURSE.modules.reduce((n,m)=>n+3,0);
+    const gCount = COURSE.modules.reduce((n,m)=>n+2,0);
     return `
       <section class="hero">
         <div class="wrap">
@@ -263,16 +266,21 @@ const App = {
     const app = document.getElementById('app');
     const mod = COURSE.modules.find(m=>m.id===hash);
 
+    let activeNav = 'home';
+
     if(mod){
+      activeNav = 'modules';
       app.innerHTML = UI.moduleBody(mod);
       UI.wire(app, mod);
       document.title = `${mod.title} · HIST 1302`;
       Tutor.setContext(mod);
     } else if(hash==='modules'){
+      activeNav = 'modules';
       app.innerHTML = this.modules();
       document.title = 'All modules · HIST 1302';
       Tutor.setContext(null);
     } else if(hash==='progress'){
+      activeNav = 'progress';
       app.innerHTML = this.progress();
       document.title = 'My progress · HIST 1302';
       const reset = document.getElementById('resetProgress');
@@ -293,11 +301,7 @@ const App = {
 
     // nav highlighting
     document.querySelectorAll('[data-nav]').forEach(a=>{
-      const key = a.dataset.nav;
-      a.classList.toggle('active',
-        (key==='home' && (hash==='home')) ||
-        (key==='modules' && (hash==='modules'||!!mod)) ||
-        (key==='progress' && hash==='progress'));
+      a.classList.toggle('active', a.dataset.nav === activeNav);
     });
     document.getElementById('mainnav').classList.remove('open');
     window.scrollTo({top:0,behavior:'instant'});
@@ -305,19 +309,34 @@ const App = {
   },
 
   observe(){
+    const els = [...document.querySelectorAll('.reveal')];
+    if(this._obs) this._obs.disconnect();
     if(window.IntersectionObserver){
-      if(this._obs) this._obs.disconnect();
       this._obs = new IntersectionObserver(entries=>{
         entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); this._obs.unobserve(e.target); } });
-      },{threshold:.08});
-      document.querySelectorAll('.reveal').forEach(el=>this._obs.observe(el));
+      },{threshold:0.01, rootMargin:'0px 0px -20px 0px'});
+      els.forEach(el=>this._obs.observe(el));
+      requestAnimationFrame(()=>{
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        els.forEach(el=>{
+          const r = el.getBoundingClientRect();
+          if(r.top < vh && r.bottom > 0){
+            el.classList.add('in');
+            this._obs.unobserve(el);
+          }
+        });
+      });
     } else {
-      document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+      els.forEach(el=>el.classList.add('in'));
     }
   },
 
   init(){
     this.state = this.load();
+    if(this.totalDone() >= 1 && !this.state.badges.includes('first-steps')){
+      this.state.badges.push('first-steps');
+      this.save();
+    }
     this.updateTopProgress();
     if(REPO_URL) document.getElementById('repoLink').href = REPO_URL;
 

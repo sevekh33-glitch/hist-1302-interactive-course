@@ -45,14 +45,14 @@ const UI = {
 
       <nav class="subnav">
         <div class="wrap">
-          <a href="#objectives">Objectives</a>
-          <a href="#watch">Watch</a>
-          <a href="#read">Read</a>
-          <a href="#match">Match</a>
-          <a href="#order">Timeline</a>
-          <a href="#cards">Flashcards</a>
-          <a href="#source">Primary source</a>
-          <a href="#quiz">Module quiz</a>
+          <a href="#objectives" data-sec="objectives">Objectives</a>
+          <a href="#watch" data-sec="watch" data-act="video">Watch</a>
+          <a href="#read" data-sec="read" data-act="reading">Read</a>
+          <a href="#match" data-sec="match" data-act="matching">Match</a>
+          <a href="#order" data-sec="order" data-act="ordering">Timeline</a>
+          <a href="#cards" data-sec="cards" data-act="flashcards">Flashcards</a>
+          <a href="#source" data-sec="source" data-act="source">Primary source</a>
+          <a href="#quiz" data-sec="quiz" data-act="quiz">Module quiz</a>
         </div>
       </nav>
 
@@ -194,6 +194,7 @@ const UI = {
 
   /* ---------- Wire all module interactions ---------- */
   wire(root, mod){
+    this.wireSubnav(root, mod);
     this.wireMarks(root, mod);
     this.wireMatching(root, mod);
     this.wireOrdering(root, mod);
@@ -202,6 +203,17 @@ const UI = {
     this.wireQuiz(root, mod);
     const a = document.getElementById('inlineAskAI');
     if(a) a.addEventListener('click', ()=>Tutor.open());
+  },
+
+  wireSubnav(root, mod){
+    root.querySelectorAll('.subnav a[data-sec]').forEach(link=>{
+      if(link.dataset.act && App.isDone(mod.id, link.dataset.act)) link.classList.add('done');
+      link.addEventListener('click', e=>{
+        e.preventDefault();
+        const target = root.querySelector('#' + link.dataset.sec);
+        if(target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   },
 
   wireMarks(root, mod){
@@ -329,7 +341,7 @@ const UI = {
       }
     });
 
-    reset.addEventListener('click', ()=>{ placed = Array(n).fill(null); paint(); pool.appendChild(...UI.shuffle([...pool.children])); });
+    reset.addEventListener('click', ()=>{ placed = Array(n).fill(null); paint(); UI.shuffle([...pool.children]).forEach(c=>pool.appendChild(c)); });
     paint();
   },
 

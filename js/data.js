@@ -89,7 +89,7 @@ const COURSE = {
         { front: "Presidential Reconstruction", back: "Johnson's lenient plan (1865–67): white Southern governments, no Black voting, land returned to former owners." },
         { front: "Radical Reconstruction", back: "Congress's plan from 1867: military districts, new constitutions, Black male suffrage, 14th Amendment." },
         { front: "Civil Rights Act of 1866", back: "Declared all persons born in the U.S. to be citizens with equal rights; Johnson vetoed it, Congress overrode the veto." },
-        { front: "Carpetbagger", back: "Northernner who moved South during Reconstruction — a term of ridicule used by white Southerners." },
+        { front: "Carpetbagger", back: "Northerner who moved South during Reconstruction — a term of ridicule used by white Southerners." },
         { front: "Scalawag", back: "White Southerner who supported Reconstruction and the Republican Party." },
         { front: "Redeemer", back: "White Southern Democrat who claimed to have 'redeemed' the South from Republican rule by 1877." }
       ],
