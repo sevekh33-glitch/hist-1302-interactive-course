@@ -62,6 +62,15 @@ const UI = {
           <div class="objectives"><h4>Learning objectives</h4><ul>
             ${m.objectives.map(o=>`<li>${o}</li>`).join('')}
           </ul></div>
+          ${m.id === 'm1' ? `
+          <div class="cta-panel" style="margin-top:20px;padding:24px 28px">
+            <div>
+              <span class="eyebrow" style="margin-bottom:8px">✦ Companion HD-2D Historical RPG</span>
+              <h3 style="font-size:22px;margin-bottom:4px">Play Chronicle 1302 · Chapter I: Reconstruction</h3>
+              <p style="font-size:14.5px">Walk through 1865–1877 Louisiana as USCT veteran Elijah Mercer, meet Charlotte Forten Grimké, Gen. Philip Sheridan, and P. B. S. Pinchback, and try the Sharecropping Ledger minigame.</p>
+            </div>
+            <a class="btn btn-gold btn-lg" href="./rpg/">Play Chapter I RPG →</a>
+          </div>` : ''}
         </section>
 
         <section class="block reveal" id="watch">

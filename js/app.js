@@ -120,6 +120,7 @@ const App = {
           </div>
           <div class="btn-row">
             <a class="btn btn-gold btn-lg" href="#/m1">Start Module 1 →</a>
+            <a class="btn btn-primary btn-lg" href="./rpg/">Play HD-2D RPG (Ch. I) ✦</a>
             <a class="btn btn-ghost btn-lg" style="color:#eaf0f7;border-color:rgba(255,255,255,.35)" href="#/modules">Browse all modules</a>
           </div>
         </div>

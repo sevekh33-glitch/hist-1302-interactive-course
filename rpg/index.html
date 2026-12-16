@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chronicle 1302 · Chapter I: Reconstruction (HD-2D RPG Demo)</title>
+  <meta name="description" content="An HD-2D historical JRPG demo based on HIST 1302 Module 1: Reconstruction & the New South (1865–1877). Play as USCT veteran Elijah Mercer.">
+  <meta property="og:title" content="Chronicle 1302 · Chapter I: Reconstruction (HD-2D Historical RPG)">
+  <meta property="og:description" content="Explore Reconstruction (1865–1877) in an interactive HD-2D RPG: meet Charlotte Forten Grimké, Gen. Philip Sheridan, and P. B. S. Pinchback, ride the 1865 train, and play The Sharecropping Ledger.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sevekh33-glitch.github.io/hist-1302-interactive-course/rpg/">
+  <meta property="og:image" content="https://sevekh33-glitch.github.io/hist-1302-interactive-course/rpg/assets/scene-train.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2316293f'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%23d9a441' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">C</span>
+        <div>
+          <strong>CHRONICLE 1302</strong>
+          <small>Chapter I · Reconstruction (1865–1877)</small>
+        </div>
+      </div>
+      <div class="hud-pills">
+        <div class="hud-pill" title="Historical figures interviewed">
+          <span>Figures</span>
+          <b id="hudWitnesses">0 / 3</b>
+        </div>
+        <div class="hud-pill" title="Primary sources collected">
+          <span>Sources</span>
+          <b id="hudDocs">0 / 3</b>
+        </div>
+        <button class="btn btn-gold btn-sm" id="btnNotebook" type="button">Field Journal (N)</button>
+        <button class="btn btn-ghost btn-sm" id="btnSharecrop" type="button">Sharecropping Game</button>
+        <button class="btn btn-ghost btn-sm hidden" id="btnEditor" type="button">Edit Grid (M)</button>
+        <button class="btn btn-ghost btn-sm" id="btnAudio" type="button" aria-pressed="true">Sound: On</button>
+        <a class="btn btn-ghost btn-sm" href="../#/m1">← Module 1 Lesson</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <!-- Scene Travel Bar -->
+    <nav class="scene-bar" aria-label="Locations">
+      <div class="scene-tabs" id="sceneTabs">
+        <button class="scene-tab active" data-scene="school" type="button">1 · Freedmen's School</button>
+        <button class="scene-tab" data-scene="courthouse" type="button">2 · Courthouse Square</button>
+        <button class="scene-tab" data-scene="assembly" type="button">3 · Statehouse Assembly</button>
+      </div>
+      <div class="quest-inline" id="questText">Speak with historical figures &amp; collect primary sources across Louisiana.</div>
+    </nav>
+
+    <!-- Visual Tile Grid Editor Bar (toggled via Edit Grid / M) -->
+    <div class="editor-bar hidden" id="editorBar">
+      <div class="editor-brushes">
+        <span>Brush:</span>
+        <button type="button" class="brush-btn active" data-brush=".">🟩 Walkable</button>
+        <button type="button" class="brush-btn" data-brush="#">🟥 Blocked</button>
+        <button type="button" class="brush-btn" data-brush=">">🟨 Next Exit</button>
+        <button type="button" class="brush-btn" data-brush="<">🟦 Prev Exit</button>
+      </div>
+      <div class="editor-actions">
+        <button type="button" class="btn btn-gold btn-sm" id="btnCopyGrid">Copy Grid JSON</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetGrid">Reset Scene</button>
+        <button type="button" class="btn btn-navy btn-sm" id="btnCloseEditor">Done (M)</button>
+      </div>
+    </div>
+
+    <!-- 4:3 HD-2D JRPG Viewport -->
+    <div class="game-frame">
+      <canvas id="gameCanvas" width="800" height="600" aria-label="Chronicle 1302 HD-2D Historical RPG"></canvas>
+      <div class="scene-fade" id="sceneFade"></div>
+
+      <!-- Ornate Top-Right JRPG Character Status Card -->
+      <aside class="jrpg-status" id="statusCard" aria-label="Active character stats">
+        <div class="status-avatar" id="stAvatar">
+          <img id="stAvatarImg" src="assets/portrait-elijah.jpg" alt="">
+        </div>
+        <div class="status-info">
+          <div class="status-top">
+            <strong id="stName">ELIJAH MERCER</strong>
+            <span id="stLevel">LV. 5</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-lbl">HP</span>
+            <div class="bar-track"><div class="bar-fill hp" id="stHpFill" style="width:100%"></div><b id="stHpVal">220/220</b></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-lbl">XP</span>
+            <div class="bar-track"><div class="bar-fill mp" id="stMpFill" style="width:15%"></div><b id="stMpVal">0/300</b></div>
+          </div>
+          <div class="status-class" id="stClass">CLASS: USCT VETERAN</div>
+        </div>
+      </aside>
+
+      <!-- Floating interaction prompt -->
+      <div class="prompt-pill hidden" id="promptPill">Press <kbd>E</kbd> or Click to interact</div>
+
+      <!-- Title Overlay -->
+      <div class="overlay" id="titleOverlay">
+        <div class="title-card">
+          <div class="eyebrow">◆ HIST 1302 · HD-2D Historical RPG Demo</div>
+          <h1>Chronicle 1302</h1>
+          <p class="subtitle">Chapter I · Reconstruction &amp; the New South · 1865–1877</p>
+          <p class="desc">
+            Play as <strong>Elijah Mercer</strong>, a Black Union Army (USCT) veteran returning home to Louisiana in 1865.
+            Ride the rails across twelve pivotal years, meet <strong>Charlotte Forten Grimké</strong>,
+            <strong>Gen. Philip Sheridan</strong>, and <strong>P. B. S. Pinchback</strong>, experience the
+            <strong>Sharecropping Ledger</strong>, and witness the constitutional struggle of Reconstruction.
+          </p>
+          <div class="controls-legend">
+            <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> or <strong>Click Floor</strong> to Move</span>
+            <span><kbd>E</kbd> / <kbd>Space</kbd> Talk &amp; Inspect</span>
+            <span><kbd>N</kbd> Field Journal · <kbd>M</kbd> Edit Grid</span>
+          </div>
+          <button class="btn btn-gold btn-lg" id="btnStart" type="button">Board the 1865 Train →</button>
+        </div>
+      </div>
+
+      <!-- Ornate Royal-Navy & Gold JRPG Dialogue Box -->
+      <div class="jrpg-dialogue hidden" id="dialogueBox" role="dialog" aria-live="polite">
+        <div class="jrpg-portrait-wrap" id="dlgPortraitWrap">
+          <img id="dlgPortraitImg" src="assets/portrait-charlotte.jpg" alt="">
+          <div class="jrpg-portrait-fallback hidden" id="dlgPortraitFallback">§</div>
+        </div>
+        <div class="jrpg-dlg-body">
+          <div class="jrpg-dlg-head">
+            <strong id="dlgSpeaker">CHARLOTTE FORTEN GRIMKÉ:</strong>
+            <span id="dlgRole">POET / TEACHER</span>
+          </div>
+          <p id="dlgText"></p>
+          <div class="jrpg-choices" id="dlgChoices"></div>
+          <button class="jrpg-continue" id="dlgNext" type="button" aria-label="Continue dialogue">▼</button>
+        </div>
+      </div>
+
+      <!-- Train & Historical Newspaper Cutscene Overlay -->
+      <div class="overlay hidden" id="trainOverlay" role="dialog" aria-label="Historical Dispatch">
+        <div class="train-cutscene">
+          <div class="train-viewport">
+            <img src="assets/scene-train.jpg" alt="1865 Louisiana steam locomotive" class="train-img">
+            <div class="train-year-badge" id="trainYear">1865</div>
+            <div class="train-steam"></div>
+          </div>
+          <div class="dispatch-paper">
+            <div class="dispatch-kicker" id="trainKicker">THE LOUISIANA DISPATCH · SPECIAL EDITION</div>
+            <h2 id="trainHeadline"></h2>
+            <p id="trainBody"></p>
+            <div class="dispatch-footer">
+              <span class="dispatch-note" id="trainNote"></span>
+              <button class="btn btn-gold" id="btnTrainContinue" type="button">Arrive at Destination →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sharecropping Ledger Minigame Overlay -->
+      <div class="overlay hidden" id="sharecropOverlay" role="dialog" aria-label="The Sharecropping Ledger Minigame">
+        <div class="ledger-card">
+          <div class="modal-head">
+            <div>
+              <span class="kicker">Interactive Minigame · 1867–1869</span>
+              <h2>The Sharecropping Ledger</h2>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnCloseSharecrop" type="button">Close</button>
+          </div>
+          <p class="ledger-intro" id="scIntro">
+            Without land of your own, you farm cotton on shares. Each spring you must borrow supplies from the landlord's store at <strong>40% interest</strong> — and hand over <strong>50% of the harvest</strong> as rent. Can you break even in 3 seasons?
+          </p>
+          <div class="ledger-stats">
+            <div class="l-stat"><span>Season</span><b id="scSeason">1 / 3 (1867)</b></div>
+            <div class="l-stat"><span>Cash Saved</span><b id="scCash">$0</b></div>
+            <div class="l-stat danger"><span>Store Debt</span><b id="scDebt">$0</b></div>
+          </div>
+          <div id="scStage"></div>
+        </div>
+      </div>
+
+      <!-- Field Journal Overlay -->
+      <div class="overlay hidden" id="notebookOverlay" role="dialog" aria-label="Field Journal">
+        <div class="modal-card">
+          <div class="modal-head">
+            <div>
+              <span class="kicker">Historical Field Journal</span>
+              <h2>Chapter I · Reconstruction (1867–1872)</h2>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnCloseNotebook" type="button">Close (Esc)</button>
+          </div>
+          <div class="notebook-grid">
+            <div>
+              <h3>Primary Sources Collected</h3>
+              <div id="nbDocs" class="nb-list"></div>
+            </div>
+            <div>
+              <h3>Historical Figures Met</h3>
+              <div id="nbWitnesses" class="nb-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Newspaper / Chronicle Finale Overlay -->
+      <div class="overlay hidden" id="endingOverlay" role="dialog" aria-label="Chapter I Resolution">
+        <div class="newspaper-card">
+          <div class="paper-masthead">
+            <span>NEW ORLEANS · VOL. IV</span>
+            <h2>THE LOUISIANA CHRONICLE</h2>
+            <span>RECONSTRUCTION ERA</span>
+          </div>
+          <div class="paper-headline" id="endHeadline"></div>
+          <p class="paper-dek" id="endDek"></p>
+          <div class="paper-body">
+            <p id="endOutcome"></p>
+            <div class="paper-history-box">
+              <strong>Historical Echo (1867–1877)</strong>
+              <p id="endHistory"></p>
+            </div>
+          </div>
+          <div class="paper-stats" id="endStats"></div>
+          <div class="paper-actions">
+            <button class="btn btn-gold" id="btnReplay" type="button">↻ Replay Chapter I</button>
+            <button class="btn btn-ghost" id="btnKeepExploring" type="button">Keep Exploring</button>
+            <a class="btn btn-navy" href="../#/m1">← Review Module 1 Lesson</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
