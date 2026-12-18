@@ -24,7 +24,8 @@ const HEROES = {
     mp: [380, 420],
     role: "Poet / Teacher",
     portrait: "assets/portrait-charlotte.jpg",
-    sprite: "assets/sprite-charlotte.png"
+    sprite: "assets/sprite-charlotte.png",
+    video: "assets/videos/charlotte.mp4"
   },
   sheridan: {
     id: "sheridan",
@@ -35,7 +36,8 @@ const HEROES = {
     mp: [240, 280],
     role: "Union Commander",
     portrait: "assets/portrait-sheridan.jpg",
-    sprite: "assets/sprite-sheridan.png"
+    sprite: "assets/sprite-sheridan.png",
+    video: "assets/videos/sheridan.mp4"
   },
   pinchback: {
     id: "pinchback",
@@ -46,7 +48,8 @@ const HEROES = {
     mp: [320, 320],
     role: "Governor / Orator",
     portrait: "assets/portrait-pinchback.jpg",
-    sprite: "assets/sprite-pinchback.png"
+    sprite: "assets/sprite-pinchback.png",
+    video: "assets/videos/pinchback.mp4"
   }
 };
 

@@ -54,6 +54,7 @@ const Game = {
     docs: new Set(),
     witnesses: new Set(),
     seenDispatches: new Set(),
+    seenVideos: new Set(),
     sharecropDone: false,
     insights: 0,
     published: false,
@@ -135,6 +136,7 @@ const Game = {
     this.state.docs.clear();
     this.state.witnesses.clear();
     this.state.seenDispatches.clear();
+    this.state.seenVideos.clear();
     this.state.sharecropDone = false;
     this.state.xp = 0;
     this.state.level = 5;
@@ -294,6 +296,9 @@ const Game = {
       SFX.pickup();
     });
 
+    document.getElementById('btnVideoContinue').addEventListener('click', () => this.closeIntroVideo());
+    document.getElementById('introVideo').addEventListener('ended', () => this.closeIntroVideo());
+
     document.getElementById('btnSharecrop').addEventListener('click', () => {
       if (!this.started) {
         this.started = true;
@@ -396,6 +401,7 @@ const Game = {
       if (k === 'n') { this.toggleNotebook(); return; }
       if (k === 'm') { this.toggleEditor(); return; }
       if (k === 'escape') {
+        if (!document.getElementById('videoOverlay').classList.contains('hidden')) { this.closeIntroVideo(); return; }
         if (this.state.editorMode) { this.toggleEditor(false); return; }
         if (!document.getElementById('notebookOverlay').classList.contains('hidden')) this.toggleNotebook(false);
         return;
@@ -451,8 +457,47 @@ const Game = {
     }
   },
 
+  playIntroVideo(hero, onDone) {
+    this._afterVideo = onDone || null;
+    this.modalOpen = true;
+    document.getElementById('vidKicker').textContent = `CHARACTER INTRODUCTION · ${hero.role.toUpperCase()}`;
+    document.getElementById('vidTitle').textContent = hero.name;
+    const vid = document.getElementById('introVideo');
+    vid.src = hero.video;
+    vid.currentTime = 0;
+    document.getElementById('videoOverlay').classList.remove('hidden');
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => {});
+  },
+
+  closeIntroVideo() {
+    const ov = document.getElementById('videoOverlay');
+    if (ov.classList.contains('hidden')) return;
+    const vid = document.getElementById('introVideo');
+    vid.pause();
+    vid.removeAttribute('src');
+    vid.load();
+    ov.classList.add('hidden');
+    this.modalOpen = false;
+    const cb = this._afterVideo;
+    this._afterVideo = null;
+    if (cb) cb();
+  },
+
   talkToNPC(npc) {
     SFX.talk();
+    const speakerHero = HEROES[npc.heroId];
+    this.updateStatusCard(speakerHero);
+
+    if (speakerHero.video && !this.state.seenVideos.has(speakerHero.id)) {
+      this.state.seenVideos.add(speakerHero.id);
+      this.playIntroVideo(speakerHero, () => this.openNPCDialogue(npc));
+      return;
+    }
+    this.openNPCDialogue(npc);
+  },
+
+  openNPCDialogue(npc) {
     const speakerHero = HEROES[npc.heroId];
     this.updateStatusCard(speakerHero);
 
@@ -624,11 +669,21 @@ const Game = {
     document.getElementById('nbWitnesses').innerHTML = CHAPTER1.npcs.map(n => {
       const got = this.state.witnesses.has(n.id);
       const h = HEROES[n.heroId];
+      const replayBtn = h.video ? `<div><button type="button" class="nb-video-btn" data-vid="${h.id}">▶ Watch Intro Video</button></div>` : '';
       return `<div class="nb-item ${got ? '' : 'locked'}">
         <b>${got ? '✓ ' + h.name : '🔒 ' + h.name} (${h.role})</b>
         <span>${got ? n.note : `Visit ${CHAPTER1.scenes[n.scene].title} to speak with them.`}</span>
+        ${replayBtn}
       </div>`;
     }).join('');
+    document.querySelectorAll('.nb-video-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const h = HEROES[btn.dataset.vid];
+        if (!h || !h.video) return;
+        this.toggleNotebook(false);
+        this.playIntroVideo(h, () => this.toggleNotebook(true));
+      });
+    });
   },
 
   updateHUD() {
