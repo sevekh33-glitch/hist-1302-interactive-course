@@ -67,7 +67,7 @@ const UI = {
             <div>
               <span class="eyebrow" style="margin-bottom:8px">✦ Companion HD-2D Historical RPG</span>
               <h3 style="font-size:22px;margin-bottom:4px">Play Chronicle 1302 · Chapter I: Reconstruction</h3>
-              <p style="font-size:14.5px">Walk through 1865–1877 Louisiana as USCT veteran Elijah Mercer, meet Charlotte Forten Grimké, Gen. Philip Sheridan, and P. B. S. Pinchback, and try the Sharecropping Ledger minigame.</p>
+              <p style="font-size:14.5px">Walk through Reconstruction-era Louisiana as Elijah Mercer — a fictional composite character based on Black USCT veterans — examine three verbatim primary sources, hear Charlotte Forten Grimké's 1864 Sea Islands teaching testimony, meet Gen. Philip Sheridan and P. B. S. Pinchback, and test a sharecropping debt model.</p>
             </div>
             <a class="btn btn-gold btn-lg" href="./rpg/">Play Chapter I RPG →</a>
           </div>` : ''}
