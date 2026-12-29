@@ -1,4 +1,5 @@
-"""Verify every primary source and video in js/data.js against the live web.
+"""Verify every primary source and video in js/data.js (and verbatim RPG docs in
+rpg/js/data.js) against the live web.
 
 Why: a citation you cannot find on the page you cite is an invented citation.
 This script turns that rule into a hard check, the same way Claudemy's
@@ -35,6 +36,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "js" / "data.js"
+RPG_DATA = ROOT / "rpg" / "js" / "data.js"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
 MIN_CHUNK = 25  # characters; shorter fragments are too generic to prove anything
@@ -74,6 +76,37 @@ def video_ids(text: str) -> list[dict]:
     out = []
     for m in re.finditer(r'video:\s*\{[^}]*?id:\s*"([\w-]{6,})"[^}]*?title:\s*"((?:[^"\\]|\\.)*)"', text, re.S):
         out.append({"id": m.group(1), "title": m.group(2).replace('\\"', '"')})
+    return out
+
+
+def rpg_doc_sources(text: str) -> list[dict]:
+    """Pull doc entries out of rpg/js/data.js `docs: [ ... ]`.
+
+    Every entry carrying sourceUrl is verified; an entry marked `verbatim: true`
+    without a sourceUrl is reported so main() can fail on it.
+    """
+    m = re.search(r"\n  docs:\s*\[(.*?)\n  \],", text, re.S)
+    if not m:
+        return []
+    out = []
+    for item in re.finditer(r"\{\s*\n(.*?)\n    \},?", m.group(1), re.S):
+        block = item.group(1)
+
+        def field(name: str) -> str | None:
+            f = re.search(rf'{name}:\s*"((?:[^"\\]|\\.)*)"', block)
+            return f.group(1).replace('\\"', '"') if f else None
+
+        verbatim = bool(re.search(r"\bverbatim:\s*true\b", block))
+        url = field("sourceUrl")
+        if not url and not verbatim:
+            continue
+        out.append({
+            "title": f"[RPG] {field('title') or field('id') or 'doc'}",
+            "url": url,
+            "urlLabel": field("sourceLabel"),
+            "credit": None,
+            "text": field("quote") or "",
+        })
     return out
 
 
@@ -168,6 +201,8 @@ def main() -> int:
         return 1
     text = DATA.read_text(encoding="utf-8")
     sources = source_blocks(text)
+    if RPG_DATA.exists():
+        sources += rpg_doc_sources(RPG_DATA.read_text(encoding="utf-8"))
     videos = video_ids(text)
 
     results = {"sources": [], "videos": [], "failed": 0, "unverified": 0}
@@ -204,7 +239,15 @@ def main() -> int:
             continue
 
         page = norm(body)
+        raw_parts = [p.strip() for p in re.split(r"\[\s*\.\.\.\s*\]", s["text"]) if p.strip()]
         parts = chunks(s["text"])
+        if len(parts) != len(raw_parts):
+            rec["notes"].append("excerpt contains a segment shorter than MIN_CHUNK")
+            results["failed"] += 1
+            print(f"FAIL {name}\n    an excerpt segment between [...] is shorter than {MIN_CHUNK} "
+                  f"normalized characters and cannot be verified safely\n")
+            results["sources"].append(rec)
+            continue
         for i, part in enumerate(parts):
             n = norm(part)
             rec["total_chars"] += len(n)
